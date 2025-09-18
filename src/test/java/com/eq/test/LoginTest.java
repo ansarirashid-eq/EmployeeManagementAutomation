@@ -1,33 +1,38 @@
 package com.eq.test;
 
-import org.openqa.selenium.By;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.eq.base.AutomationWrapper;
+import com.eq.pages.DashboardPage;
 import com.eq.pages.LoginPage;
+import com.eq.utilities.DataSource;
 
 public class LoginTest extends AutomationWrapper {
 
 	@Test
 	public void validLoginTest() {
-		LoginPage login =new LoginPage(driver);
-		driver.findElement(By.xpath("//button[contains(normalize-space(),'Login') or contains(normalize-space(),'登录')]")).click();
 
-		String actualText = driver.findElement(By.xpath("//p[contains(normalize-space(),'Time at')]")).getText();
+		LoginPage login = new LoginPage(driver);
+		login.enterUsername("Admin");
+		login.enterPassword("admin123");
+		login.clickOnLogin();
+
+		DashboardPage dashboard = new DashboardPage(driver);
+		String actualText = dashboard.getTimeAtWorkText();
 		Assert.assertEquals(actualText, "Time at Work");
 	}
 
-	@Test
-	public void invalidLoginTest() {
-		driver.findElement(By.name("username")).sendKeys("john");
-		driver.findElement(By.name("password")).sendKeys("admin123");
-		driver.findElement(
-				By.xpath("//button[contains(normalize-space(),'Login') or contains(normalize-space(),'登录')]")).click();
+	@Test(dataProvider = "invalidLoginData", dataProviderClass = DataSource.class)
+	public void invalidLoginTest(String username, String password, String expectedError) {
+
+		LoginPage login = new LoginPage(driver);
+		login.enterUsername(username);
+		login.enterPassword(password);
+		login.clickOnLogin();
 
 		// Assert the Invalid credentials
-		String actualError = driver.findElement(By.xpath("//p[contains(normalize-space(),'Invalid')]")).getText();
-		Assert.assertEquals(actualError, "Invalid credentials");
+		String actualError = login.getInvalidErrorMessage();
+		Assert.assertEquals(actualError, expectedError);
 	}
-
 }
